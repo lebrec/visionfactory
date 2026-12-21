@@ -1,0 +1,57 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: portfolios
+    label: Sections du site
+    files:
+      - name: portfolios
+        label: Portfolios (titres et descriptions)
+        file: content/portfolios.json
+        format: json
+        fields:
+          - label: Sections
+            name: sections
+            widget: list
+            fields:
+              - { label: Identifiant, name: id, widget: string }
+              - { label: Menu (tag), name: tag, widget: string }
+              - { label: Titre, name: title, widget: string }
+              - { label: Description, name: description, widget: text }
+
+  - name: projets
+    label: Projets (vidéos et images)
+    folder: content/projets
+    format: json
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: Titre, name: title, widget: string }
+      - label: Portfolio
+        name: portfolio
+        widget: select
+        options:
+          - { label: Réalisation (vidéo), value: realisation }
+          - { label: Communication, value: communication }
+          - { label: Visuel (matte painting), value: visuel }
+          - { label: Logos, value: logos }
+      - label: Type de contenu
+        name: type
+        widget: select
+        options:
+          - { label: Vidéo YouTube, value: youtube }
+          - { label: Image, value: image }
+      - label: Lien YouTube (si vidéo)
+        name: youtube_url
+        widget: string
+        required: false
+        hint: "Collez le lien YouTube, par exemple https://www.youtube.com/watch?v=..."
+      - label: Image (si image)
+        name: image
+        widget: image
+        required: false
+      - { label: Description, name: description, widget: text, required: false }
