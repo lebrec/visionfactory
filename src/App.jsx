@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { portfolios } from './data.js'
+import { sections, getProjectsForSection } from './content.js'
+import { getYouTubeId } from './youtube.js'
 
 function Navbar() {
   const [open, setOpen] = useState(false)
@@ -26,9 +27,9 @@ function Navbar() {
         <span />
       </button>
       <nav className={`navbar__links${open ? ' navbar__links--open' : ''}`}>
-        {portfolios.map((p) => (
-          <a key={p.id} href={`#${p.id}`} onClick={() => setOpen(false)}>
-            {p.tag}
+        {sections.map((s) => (
+          <a key={s.id} href={`#${s.id}`} onClick={() => setOpen(false)}>
+            {s.tag}
           </a>
         ))}
         <a href="#contact" onClick={() => setOpen(false)}>
@@ -60,33 +61,56 @@ function Hero() {
   )
 }
 
-function PortfolioCard({ item, index }) {
+function PortfolioCard({ project }) {
+  const youtubeId = project.type === 'youtube' ? getYouTubeId(project.youtube_url) : null
+
   return (
     <article className="card">
-      <div className="card__visual" aria-hidden="true">
-        <span className="card__number">{String(index + 1).padStart(2, '0')}</span>
+      <div className="card__visual">
+        {youtubeId ? (
+          <iframe
+            src={`https://www.youtube.com/embed/${youtubeId}`}
+            title={project.title}
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        ) : project.image ? (
+          <img src={project.image} alt={project.title} loading="lazy" />
+        ) : (
+          <span className="card__number">VF</span>
+        )}
       </div>
       <div className="card__body">
-        <h3>Projet {String(index + 1).padStart(2, '0')}</h3>
-        <p>Visuel à ajouter</p>
+        <h3>{project.title}</h3>
+        {project.description && <p>{project.description}</p>}
       </div>
     </article>
   )
 }
 
-function PortfolioSection({ portfolio }) {
+function PortfolioSection({ section }) {
+  const projects = getProjectsForSection(section.id)
+
   return (
-    <section className="portfolio" id={portfolio.id}>
+    <section className="portfolio" id={section.id}>
       <div className="portfolio__header">
-        <p className="portfolio__tag">{portfolio.tag}</p>
-        <h2>{portfolio.title}</h2>
-        <p className="portfolio__description">{portfolio.description}</p>
+        <p className="portfolio__tag">{section.tag}</p>
+        <h2>{section.title}</h2>
+        <p className="portfolio__description">{section.description}</p>
       </div>
-      <div className="portfolio__grid">
-        {Array.from({ length: portfolio.items }, (_, i) => (
-          <PortfolioCard key={i} index={i} />
-        ))}
-      </div>
+      {projects.length > 0 ? (
+        <div className="portfolio__grid">
+          {projects.map((project, i) => (
+            <PortfolioCard key={i} project={project} />
+          ))}
+        </div>
+      ) : (
+        <p className="portfolio__empty">
+          Aucun projet pour le moment. Ajoutez des vidéos ou images depuis
+          l’espace d’administration (/admin).
+        </p>
+      )}
     </section>
   )
 }
@@ -112,8 +136,8 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
-        {portfolios.map((p) => (
-          <PortfolioSection key={p.id} portfolio={p} />
+        {sections.map((s) => (
+          <PortfolioSection key={s.id} section={s} />
         ))}
       </main>
       <Footer />
